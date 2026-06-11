@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent HQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#0e1219;font-family:'Kanit','Sarabun',sans-serif;min-height:100vh;overflow-x:hidden;}
+.layout{display:flex;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:255px;flex-shrink:0;background:#080b11;border-right:1px solid rgba(255,255,255,.05);display:flex;flex-direction:column;overflow-y:auto;position:sticky;top:0;height:100vh;}
+.sb-top{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.05);}
+.sb-logo-title{font-size:20px;font-weight:900;color:#fff;line-height:1.1;letter-spacing:-.5px;}
+.sb-logo-title .hi{background:linear-gradient(135deg,#ff5722,#ff9800);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sb-badge{display:inline-block;background:rgba(255,87,34,.12);border:1px solid rgba(255,87,34,.3);color:#ff7043;font-size:9px;font-weight:700;padding:2px 10px;border-radius:20px;letter-spacing:2px;margin-top:6px;}
+.sb-sub{font-size:9px;color:rgba(255,255,255,.25);letter-spacing:1.5px;margin-top:5px;font-family:'JetBrains Mono',monospace;}
+
+.sb-sec{padding:12px 14px 8px;}
+.sb-sec-lbl{font-size:8.5px;font-weight:700;letter-spacing:2.5px;color:rgba(255,255,255,.2);text-transform:uppercase;margin-bottom:9px;}
+
+/* CEO row */
+.sb-ceo{display:flex;align-items:center;gap:9px;background:linear-gradient(135deg,rgba(255,87,34,.12),rgba(255,152,0,.08));border:1px solid rgba(255,87,34,.2);border-radius:9px;padding:9px 11px;margin-bottom:11px;cursor:pointer;transition:all .15s;}
+.sb-ceo:hover{background:linear-gradient(135deg,rgba(255,87,34,.2),rgba(255,152,0,.14));}
+.sb-ceo-av{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#ff5722,#ff9800);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.sb-ceo-name{font-size:12px;font-weight:700;color:#ff7043;}
+.sb-ceo-role{font-size:9px;color:rgba(255,255,255,.3);}
+
+/* team block */
+.sb-team{margin-bottom:12px;}
+.sb-mgr{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;transition:background .15s;margin-bottom:3px;}
+.sb-mgr:hover{background:rgba(255,255,255,.04);}
+.sb-mgr-av{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.sb-mgr-name{font-size:10.5px;font-weight:700;letter-spacing:.2px;}
+.sb-mgr-ct{margin-left:auto;font-size:9px;color:rgba(255,255,255,.2);font-family:'JetBrains Mono',monospace;}
+.sb-agents{padding-left:12px;margin-bottom:2px;}
+.sb-agent{display:flex;align-items:center;gap:6px;padding:3px 7px;border-radius:5px;font-size:9.5px;color:rgba(255,255,255,.38);cursor:pointer;transition:all .15s;border-left:1px solid rgba(255,255,255,.05);margin-bottom:1px;}
+.sb-agent:hover{background:rgba(255,255,255,.04);color:rgba(255,255,255,.7);}
+.sa-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+
+/* legend */
+.sb-foot{padding:10px 14px;border-top:1px solid rgba(255,255,255,.05);margin-top:auto;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:9.5px;color:rgba(255,255,255,.3);margin-bottom:4px;}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* topbar */
+.topbar{background:rgba(8,11,17,.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.04);padding:10px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:100;}
+.tb-kpis{display:flex;gap:18px;}
+.tb-kpi{text-align:center;}
+.tb-v{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;color:#fff;line-height:1;}
+.tb-v.g{color:#4ade80;} .tb-v.a{color:#fbbf24;} .tb-v.o{color:#fb923c;}
+.tb-l{font-size:9px;color:rgba(255,255,255,.28);margin-top:2px;}
+.live-pill{display:flex;align-items:center;gap:5px;background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.18);color:#4ade80;font-size:9px;font-weight:700;padding:4px 11px;border-radius:20px;font-family:'JetBrains Mono',monospace;letter-spacing:1.5px;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:lp 1.5s infinite;}
+@keyframes lp{0%,100%{opacity:1}50%{opacity:.25}}
+.tb-clock{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.22);}
+
+/* ── SCENE ── */
+.scene{flex:1;overflow-y:auto;padding:20px 22px 32px;display:flex;flex-direction:column;align-items:center;gap:0;}
+
+/* ── FLOOR CARD ── */
+.floor-card{width:100%;max-width:840px;border-radius:14px;overflow:hidden;position:relative;cursor:pointer;transition:transform .2s,box-shadow .2s;margin-bottom:-20px;}
+.floor-card:hover{transform:translateY(-3px) scale(1.008);z-index:10;}
+.floor-card:hover .fhov{opacity:1;}
+.fhov{position:absolute;inset:0;border-radius:14px;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);opacity:0;transition:opacity .2s;display:flex;align-items:center;justify-content:center;z-index:20;}
+.fhov-btn{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.28);color:#fff;font-size:12px;font-weight:700;padding:8px 22px;border-radius:20px;letter-spacing:1px;cursor:pointer;font-family:'Kanit',sans-serif;}
+
+/* floor number tab */
+.fnum{position:absolute;left:0;top:50%;transform:translateY(-50%);width:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;border-radius:0 8px 8px 0;gap:2px;z-index:5;}
+.fnum-n{font-size:22px;font-weight:900;color:#fff;line-height:1;}
+.fnum-l{font-size:6.5px;font-weight:700;color:rgba(255,255,255,.65);letter-spacing:.5px;text-align:center;text-transform:uppercase;line-height:1.3;}
+
+.floor-inner-wrap{padding:16px 14px 14px 58px;}
+.floor-title-row{display:flex;align-items:center;gap:8px;margin-bottom:11px;}
+.floor-title-txt{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;}
+.floor-title-line{flex:1;height:1px;background:linear-gradient(90deg,currentColor,transparent);opacity:.2;}
+.floor-title-badge{font-size:8px;color:inherit;opacity:.45;font-family:'JetBrains Mono',monospace;letter-spacing:1px;}
+
+/* rooms row */
+.rooms-row{display:flex;gap:9px;}
+.room{flex:1;border-radius:9px;padding:11px 12px;position:relative;overflow:hidden;min-height:130px;transition:transform .15s,box-shadow .15s;}
+.room:hover{transform:scale(1.025);z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.room-head{display:flex;align-items:center;gap:6px;margin-bottom:7px;}
+.room-icon{font-size:15px;}
+.room-name{font-size:9.5px;font-weight:700;letter-spacing:.5px;}
+.room-num{font-size:7.5px;font-weight:700;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);color:rgba(255,255,255,.7);flex-shrink:0;}
+.room-stats{display:flex;gap:3px;flex-wrap:wrap;margin-top:7px;}
+.rs-pill{font-size:7.5px;font-weight:700;padding:2px 7px;border-radius:7px;font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.07);color:rgba(255,255,255,.45);}
+.rs-on{background:rgba(74,222,128,.12);color:#4ade80;}
+.rs-hot{background:rgba(251,191,36,.1);color:#fbbf24;}
+.rs-live{background:rgba(239,68,68,.12);color:#f87171;}
+
+/* chars */
+.chars{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;}
+.char-fig{display:flex;flex-direction:column;align-items:center;gap:0;cursor:pointer;position:relative;animation:charFloat 3s ease-in-out infinite;}
+.char-fig:hover{transform:scale(1.15) translateY(-3px);z-index:30;}
+.char-fig:hover .cspeech{opacity:1;transform:translateX(-50%) scale(1) translateY(0);}
+.char-fig:nth-child(2){animation-delay:.5s;}
+.char-fig:nth-child(3){animation-delay:1s;}
+@keyframes charFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.cspeech{position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%) scale(.88) translateY(6px);transform-origin:bottom center;background:rgba(8,11,17,.94);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:5px 8px;font-size:8.5px;color:rgba(255,255,255,.78);white-space:nowrap;line-height:1.5;box-shadow:0 4px 16px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:all .2s;z-index:50;}
+.cspeech::after{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:rgba(255,255,255,.1);border-bottom:none;}
+.char-tag{font-size:7px;font-weight:700;color:rgba(255,255,255,.55);background:rgba(0,0,0,.45);padding:1px 5px;border-radius:5px;margin-top:2px;white-space:nowrap;backdrop-filter:blur(4px);}
+
+/* stair */
+.stair-conn{width:100%;max-width:840px;display:flex;justify-content:flex-end;padding-right:24px;position:relative;z-index:5;margin:0;}
+
+/* common area */
+.common-row{width:100%;max-width:840px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:32px;}
+.ca-card{border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;cursor:pointer;transition:transform .15s;}
+.ca-card:hover{transform:translateY(-2px);}
+.ca-title{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:9px;}
+
+/* ── FLOOR THEMES ── */
+/* F4 Trading — gold/amber/dark */
+.f4{background:linear-gradient(135deg,#0f0a00 0%,#1a1200 40%,#0f0d00 100%);border:1px solid rgba(251,191,36,.18);box-shadow:0 0 40px rgba(251,191,36,.08),0 20px 60px rgba(0,0,0,.5);min-height:190px;}
+.f4 .fnum{background:linear-gradient(180deg,#92400e,#b45309);}
+.f4 .floor-title-txt{color:#fbbf24;}
+.f4 .floor-title-line{color:#fbbf24;}
+.glow-f4-1{position:absolute;width:200px;height:200px;background:#d97706;border-radius:50%;filter:blur(50px);opacity:.12;top:-60px;left:25%;pointer-events:none;}
+.glow-f4-2{position:absolute;width:140px;height:140px;background:#f59e0b;border-radius:50%;filter:blur(40px);opacity:.1;top:10px;right:12%;pointer-events:none;}
+
+/* F4 rooms */
+.r-gold{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.2);}
+.r-btc{background:rgba(247,147,26,.1);border:1px solid rgba(247,147,26,.2);}
+.r-spy{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.15);}
+.r-risk{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15);}
+
+/* F3 X/Twitter — dark slate/white */
+.f3{background:linear-gradient(135deg,#070a0f 0%,#0d1018 40%,#080b10 100%);border:1px solid rgba(226,232,240,.08);box-shadow:0 0 40px rgba(226,232,240,.04),0 20px 60px rgba(0,0,0,.5);min-height:190px;}
+.f3 .fnum{background:linear-gradient(180deg,#111,#222);}
+.f3 .floor-title-txt{color:#e2e8f0;}
+.f3 .floor-title-line{color:#e2e8f0;}
+.glow-f3-1{position:absolute;width:180px;height:180px;background:#94a3b8;border-radius:50%;filter:blur(50px);opacity:.06;top:-40px;left:30%;pointer-events:none;}
+
+/* F3 rooms */
+.r-tweet{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);}
+.r-trend{background:rgba(148,163,184,.07);border:1px solid rgba(148,163,184,.12);}
+.r-thread{background:rgba(100,116,139,.07);border:1px solid rgba(100,116,139,.12);}
+.r-xads{background:rgba(71,85,105,.08);border:1px solid rgba(71,85,105,.14);}
+
+/* F2 Facebook — blue */
+.f2{background:linear-gradient(135deg,#020b18 0%,#041425 40%,#030e1c 100%);border:1px solid rgba(24,119,242,.18);box-shadow:0 0 40px rgba(24,119,242,.1),0 20px 60px rgba(0,0,0,.5);min-height:190px;}
+.f2 .fnum{background:linear-gradient(180deg,#1565c0,#1877f2);}
+.f2 .floor-title-txt{color:#60a5fa;}
+.f2 .floor-title-line{color:#60a5fa;}
+.glow-f2-1{position:absolute;width:200px;height:200px;background:#1877f2;border-radius:50%;filter:blur(55px);opacity:.1;top:-50px;left:20%;pointer-events:none;}
+.glow-f2-2{position:absolute;width:130px;height:130px;background:#42a5f5;border-radius:50%;filter:blur(40px);opacity:.08;bottom:10px;right:15%;pointer-events:none;}
+
+/* F2 rooms */
+.r-fbpost{background:rgba(24,119,242,.12);border:1px solid rgba(24,119,242,.22);}
+.r-fbads{background:rgba(66,165,245,.1);border:1px solid rgba(66,165,245,.18);}
+.r-fbreels{background:rgba(126,87,194,.1);border:1px solid rgba(126,87,194,.18);}
+.r-fbgroup{background:rgba(38,166,154,.08);border:1px solid rgba(38,166,154,.15);}
+
+/* F1 Shopee — orange */
+.f1{background:linear-gradient(135deg,#1a0800 0%,#2d1200 40%,#1e0a00 100%);border:1px solid rgba(255,87,34,.2);box-shadow:0 0 40px rgba(255,87,34,.1),0 20px 60px rgba(0,0,0,.5);min-height:190px;}
+.f1 .fnum{background:linear-gradient(180deg,#c62828,#e53935);}
+.f1 .floor-title-txt{color:#ff7043;}
+.f1 .floor-title-line{color:#ff7043;}
+.glow-f1-1{position:absolute;width:200px;height:200px;background:#ff5722;border-radius:50%;filter:blur(55px);opacity:.12;top:-40px;left:25%;pointer-events:none;}
+.glow-f1-2{position:absolute;width:130px;height:130px;background:#ff9800;border-radius:50%;filter:blur(40px);opacity:.1;bottom:0;right:10%;pointer-events:none;}
+
+/* F1 rooms */
+.r-shop-store{background:rgba(255,87,34,.12);border:1px solid rgba(255,87,34,.22);}
+.r-shop-order{background:rgba(255,152,0,.1);border:1px solid rgba(255,152,0,.2);}
+.r-shop-promo{background:rgba(244,67,54,.1);border:1px solid rgba(244,67,54,.18);}
+.r-shop-cs{background:rgba(255,193,7,.08);border:1px solid rgba(255,193,7,.15);}
+
+/* common area themes */
+.ca-cafe{background:linear-gradient(135deg,#0d0905,#1a1205);border:1px solid rgba(255,152,0,.12);}
+.ca-meet{background:linear-gradient(135deg,#05080f,#080d1a);border:1px solid rgba(99,102,241,.15);}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(4,6,12,.82);backdrop-filter:blur(14px);z-index:500;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;animation:mfade .2s ease;}
+@keyframes mfade{from{opacity:0}to{opacity:1}}
+.modal{background:#0a0e18;border:1px solid rgba(255,255,255,.07);border-radius:16px;width:500px;max-width:95vw;max-height:85vh;overflow-y:auto;box-shadow:0 40px 100px rgba(0,0,0,.8);animation:mslide .22s ease;}
+@keyframes mslide{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.modal-head{padding:18px 20px 14px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-size:15px;font-weight:700;color:#fff;}
+.modal-close{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.06);border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.modal-close:hover{background:rgba(255,255,255,.12);color:#fff;}
+.modal-body{padding:16px 20px 20px;}
+.m-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px;}
+.m-stat{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:7px;padding:9px;text-align:center;}
+.m-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:#fff;}
+.m-val.g{color:#4ade80;} .m-val.a{color:#fbbf24;} .m-val.o{color:#fb923c;}
+.m-lbl{font-size:8.5px;color:rgba(255,255,255,.28);margin-top:2px;}
+.m-agents{display:flex;flex-direction:column;gap:7px;margin-bottom:13px;}
+.m-agent{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:9px;padding:10px 12px;display:flex;gap:9px;}
+.m-av{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;position:relative;}
+.m-pip{position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;border:1.5px solid #0a0e18;}
+.pip-on{background:#4ade80;box-shadow:0 0 6px #4ade80;} .pip-idle{background:#fbbf24;}
+.m-name{font-size:12px;font-weight:600;color:#fff;}
+.m-role{font-size:9.5px;color:rgba(255,255,255,.32);margin-top:1px;}
+.m-task{font-size:10px;color:rgba(255,255,255,.5);background:rgba(255,255,255,.03);border-radius:5px;padding:5px 7px;margin-top:6px;line-height:1.6;border-left:2px solid rgba(255,255,255,.1);}
+.m-chip{margin-left:auto;font-size:8.5px;font-weight:700;padding:2px 7px;border-radius:7px;flex-shrink:0;}
+.chip-on{background:rgba(74,222,128,.1);color:#4ade80;} .chip-idle{background:rgba(251,191,36,.1);color:#fbbf24;}
+.m-btn{width:100%;padding:11px;border:none;border-radius:9px;background:linear-gradient(135deg,#ff5722,#ff9800);color:#fff;font-size:13px;font-weight:700;font-family:'Kanit',sans-serif;cursor:pointer;transition:opacity .15s;}
+.m-btn:hover{opacity:.85;}
+
+/* ticker */
+.ticker-bar{width:100%;overflow:hidden;padding:7px 0;background:rgba(8,11,17,.9);border-top:1px solid rgba(255,255,255,.04);flex-shrink:0;}
+.ticker-inner{display:flex;gap:40px;white-space:nowrap;width:max-content;animation:tick 24s linear infinite;}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.ti{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:rgba(255,255,255,.25);display:flex;gap:6px;}
+.ti .s{color:rgba(255,255,255,.45);} .ti .u{color:#4ade80;} .ti .d{color:#f87171;}
+
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ════ SIDEBAR ════ -->
+<div class="sidebar">
+  <div class="sb-top">
+    <div class="sb-logo-title">AI<br><span class="hi">AGENT</span><br>HQ</div>
+    <div class="sb-badge">AI AGENT OFFICE</div>
+    <div class="sb-sub">4 ชั้น + ส่วนกลาง<br>สำนักงานเอเจนต์อัจฉริยะ</div>
+  </div>
+
+  <div class="sb-sec">
+    <div class="sb-sec-lbl">โครงสร้างทีม</div>
+
+    <div class="sb-ceo" onclick="openModal('ceo')">
+      <div class="sb-ceo-av">👑</div>
+      <div><div class="sb-ceo-name">CEO AGENT</div><div class="sb-ceo-role">ผู้บริหารสูงสุด · ดูแลทุกชั้น</div></div>
+    </div>
+
+    <!-- Shopee Team -->
+    <div class="sb-team">
+      <div class="sb-mgr" onclick="openModal('shopee')">
+        <div class="sb-mgr-av" style="background:rgba(255,87,34,.2)">🛒</div>
+        <div class="sb-mgr-name" style="color:#ff7043">SHOPEE MANAGER</div>
+        <div class="sb-mgr-ct">4 agents</div>
+      </div>
+      <div class="sb-agents">
+        <div class="sb-agent"><div class="sa-dot" style="background:#ff5722"></div>Store Manager Agent</div>
+        <div class="sb-agent"><div class="sa-dot" style="background:#ff9800"></div>Order Processing Agent</div>
+        <div class="sb-agent"><div class="sa-dot" style="background:#f44336"></div>Promotion Agent</div>
+        <div class="sb-agent"><div class="sa-dot" style="background:#ffc107"></div>Customer Service Agent</div>
+      </div>
+    </div>
+
+    <!-- Facebook Team -->
+    <div class="sb-team">
+      <div class="sb-mgr" onclick="openModal('facebook')">
+        <div class="sb-mgr-av" style="background:rgba(24,119,242,.2)">📘</div>
+        <div class="sb-mgr-name" style="color:#60a5fa">FACEBOOK MANAGER</div>
+        <div class="sb-mgr-ct">4 agents</div>
+      </div>
+      <div class="sb-agents">
+        <div class="sb-agent"><div class="sa-dot" style="background:#1877f2"></div>Post & Content Agent</div>
+        <div class="sb-agent"><div class="sa-dot" style="background:#42a5f5"></div>Ads Manager Agent</div>
+        <div class="sb-agent"><div class="sa-dot" style="background:#7e57c2"></div>Reels Creator Agent</div>
+        <div class="sb-agent"><div class="sa-dot" style="background:#26a69a"></div>Group Manager Agent</div>
+      </div>
+    </div>
+
+    <!-- X/Twitter Team -->
+    <div class="sb-team">
+      <div class="sb-mgr" onclick="openModal('xteam')">
+        <div class="sb-mgr-av" style="background:rgba(255,255,255,.08)">𝕏</div>
+        <div class="sb-mgr-name" style="color:#e2e8f0">X / TWITTER MANAGER</div>
+        <div class="sb-mgr-ct">4 agents</div>
+      </div>
+      <div class="sb-agents">
+        <div class="sb-agent"><div class="sa-dot" style="background:#e2e8f0"></div>Tweet Writer Agent</div>
+        <div class="sb-agent"><div class="sa-dot" style="background:#94a3b8"></div>Trend Monitor Agent</div>
+        <div class="sb-agent"><div class="sa-dot" style="background:#64748b"></div>Thread Creator Agent</div>
+        <div class="sb-agent"><div class="sa-dot" style="background:#475569"></div>X Ads Agent</div>
+      </div>
+    </div>
+
+    <!-- Trading Team -->
+    <div class="sb-team">
+      <div class="sb-mgr" onclick="openModal('trading')">
+        <div class="sb-mgr-av" style="background:rgba(251,191,36,.18)">📊</div>
+        <div class="sb-mgr-name" style="color:#fbbf24">TRADING MANAGER</div>
+        <div class="sb-mgr-ct">4 agents</div>
+      </div>
+      <div class="sb-agents">
+        <div class="sb-agent"><div class="sa-dot" style="background:#fbbf24"></div>Gold Analyst Agent</div>
+        <div class="sb-agent"><div class="sa-dot" style="background:#f7931a"></div>BTC / Crypto Agent</div>
+        <div class="sb-agent"><div class="sa-dot" style="background:#4ade80"></div>US Stocks Agent</div>
+        <div class="sb-agent"><div class="sa-dot" style="background:#f87171"></div>Risk Manager Agent</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-foot">
+    <div class="sb-sec-lbl" style="margin-bottom:7px">สัญลักษณ์</div>
+    <div class="legend-item">🚪 ทางเข้า / ออก</div>
+    <div class="legend-item">🛗 ลิฟต์</div>
+    <div class="legend-item">☕ จุดพักผ่อน</div>
+    <div class="legend-item">🖥️ ห้องประชุม</div>
+    <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:4px;font-size:8.5px;color:rgba(255,255,255,.28);">
+        <div style="width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 5px #4ade80;"></div>Active
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;font-size:8.5px;color:rgba(255,255,255,.28);">
+        <div style="width:6px;height:6px;border-radius:50%;background:#fbbf24;"></div>Standby
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MAIN ════ -->
+<div class="main">
+<div class="topbar">
+  <div class="live-pill"><div class="live-dot"></div>SYSTEM LIVE</div>
+  <div class="tb-kpis">
+    <div class="tb-kpi"><div class="tb-v g">16</div><div class="tb-l">AGENTS</div></div>
+    <div class="tb-kpi"><div class="tb-v">63</div><div class="tb-l">TASKS</div></div>
+    <div class="tb-kpi"><div class="tb-v a">฿89K</div><div class="tb-l">REVENUE</div></div>
+    <div class="tb-kpi"><div class="tb-v o">฿34.2K</div><div class="tb-l">TRADE PROFIT</div></div>
+  </div>
+  <div class="tb-clock" id="clock">—</div>
+</div>
+
+<div class="scene">
+
+<!-- ════════════════════════════════
+     FLOOR 4 — TRADING TEAM
+════════════════════════════════ -->
+<div class="floor-card f4" onclick="openModal('trading')">
+  <div class="glow-f4-1"></div><div class="glow-f4-2"></div>
+  <div class="fnum"><div class="fnum-n">4</div><div class="fnum-l">TRADING<br>TEAM</div></div>
+  <div class="floor-inner-wrap">
+    <div class="floor-title-row">
+      <span class="floor-title-txt" style="color:#fbbf24">📊 TRADING COMMAND CENTER</span>
+      <div class="floor-title-line" style="color:#fbbf24"></div>
+      <span class="floor-title-badge" style="color:#fbbf24">ชั้น 4</span>
+    </div>
+    <div class="rooms-row">
+
+      <!-- Gold Room -->
+      <div class="room r-gold" onclick="event.stopPropagation();openModal('gold')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(251,191,36,.3)">1</span>
+          <span class="room-icon">🥇</span>
+          <span class="room-name" style="color:#fde68a">Gold / XAU</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" onclick="event.stopPropagation();openModal('gold')">
+            <div class="cspeech">XAU $3,421 — HOLD 📊</div>
+            <svg width="36" height="50" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#78350f"/>
+              <polygon points="10,6 7,0 13,4" fill="#92400e"/>
+              <polygon points="28,6 31,0 25,4" fill="#92400e"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#fef3c7"/>
+              <!-- crown/hat -->
+              <path d="M11,8 L14,4 L19,6 L24,4 L27,8 Z" fill="#fbbf24" stroke="#d97706" stroke-width=".5"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#3c1a02"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#3c1a02"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#fcd34d"/>
+              <path d="M16,17.5 Q19,20 22,17.5" stroke="#d97706" stroke-width="1" fill="none"/>
+              <ellipse cx="13" cy="15" rx="2.5" ry="1.5" fill="rgba(251,191,36,.25)"/>
+              <ellipse cx="25" cy="15" rx="2.5" ry="1.5" fill="rgba(251,191,36,.25)"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#b45309"/>
+              <path d="M17,22 L19,26 L21,22" fill="#fde68a" opacity=".5"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#b45309" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#b45309" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#fef3c7"/>
+              <circle cx="33" cy="40" r="3.5" fill="#fef3c7"/>
+              <text x="30" y="40" font-size="11">📈</text>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#78350f"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#78350f"/>
+            </svg>
+            <div class="char-tag">🥇 Gold Analyst</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-hot">HOLD</div>
+          <div class="rs-pill">RSI 58</div>
+          <div class="rs-pill rs-on">฿8.2K</div>
+        </div>
+      </div>
+
+      <!-- BTC Room -->
+      <div class="room r-btc" onclick="event.stopPropagation();openModal('btc')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(247,147,26,.3)">2</span>
+          <span class="room-icon">₿</span>
+          <span class="room-name" style="color:#fed7aa">BTC / Crypto</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" onclick="event.stopPropagation();openModal('btc')">
+            <div class="cspeech">BTC $107K — BUY 🚀</div>
+            <svg width="36" height="50" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#431407"/>
+              <polygon points="10,6 7,0 13,4" fill="#7c2d12"/>
+              <polygon points="28,6 31,0 25,4" fill="#7c2d12"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#fff7ed"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#1c0700"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#1c0700"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#fdba74"/>
+              <path d="M15,17 Q19,20.5 23,17" stroke="#ea580c" stroke-width="1.2" fill="none"/>
+              <ellipse cx="13" cy="15" rx="2.5" ry="1.5" fill="rgba(253,186,116,.25)"/>
+              <ellipse cx="25" cy="15" rx="2.5" ry="1.5" fill="rgba(253,186,116,.25)"/>
+              <!-- hoodie -->
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#c2410c"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#c2410c" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#c2410c" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#fff7ed"/>
+              <circle cx="33" cy="40" r="3.5" fill="#fff7ed"/>
+              <text x="28" y="40" font-size="11">₿</text>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#431407"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#431407"/>
+            </svg>
+            <div class="char-tag">₿ Crypto Bot</div>
+          </div>
+          <div class="char-fig" style="animation-delay:.6s" onclick="event.stopPropagation();openModal('btc')">
+            <div class="cspeech">On-chain whale alert! 🐋</div>
+            <svg width="32" height="46" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#7c2d12"/>
+              <polygon points="10,6 7,0 13,4" fill="#9a3412"/>
+              <polygon points="28,6 31,0 25,4" fill="#9a3412"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#ffedd5"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#431407"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#431407"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#fb923c"/>
+              <path d="M16,17.5 Q19,20 22,17.5" stroke="#f97316" stroke-width="1" fill="none"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#ea580c"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#ea580c" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#ea580c" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#ffedd5"/>
+              <circle cx="33" cy="40" r="3.5" fill="#ffedd5"/>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#7c2d12"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#7c2d12"/>
+            </svg>
+            <div class="char-tag">📡 Scanner</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-on">BUY 🔥</div>
+          <div class="rs-pill">74% conf.</div>
+          <div class="rs-pill rs-on">฿14.5K</div>
+        </div>
+      </div>
+
+      <!-- US Stocks Room -->
+      <div class="room r-spy" onclick="event.stopPropagation();openModal('stocks')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(74,222,128,.25)">3</span>
+          <span class="room-icon">📈</span>
+          <span class="room-name" style="color:#bbf7d0">US Stocks</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" style="animation-delay:.4s" onclick="event.stopPropagation();openModal('stocks')">
+            <div class="cspeech">SPY $598 รอ breakout $600 👀</div>
+            <svg width="36" height="50" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#064e3b"/>
+              <polygon points="10,6 7,0 13,4" fill="#065f46"/>
+              <polygon points="28,6 31,0 25,4" fill="#065f46"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#ecfdf5"/>
+              <!-- glasses -->
+              <rect x="12.5" y="10.5" width="5.5" height="4" rx="2" fill="none" stroke="#6ee7b7" stroke-width=".8"/>
+              <rect x="20" y="10.5" width="5.5" height="4" rx="2" fill="none" stroke="#6ee7b7" stroke-width=".8"/>
+              <line x1="18" y1="12.5" x2="20" y2="12.5" stroke="#6ee7b7" stroke-width=".8"/>
+              <ellipse cx="15.3" cy="12.5" rx="1.8" ry="1.8" fill="#022c22"/>
+              <ellipse cx="22.8" cy="12.5" rx="1.8" ry="1.8" fill="#022c22"/>
+              <circle cx="15.7" cy="12" r=".6" fill="#fff"/>
+              <circle cx="23.2" cy="12" r=".6" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#6ee7b7"/>
+              <path d="M16,17.5 Q19,20 22,17.5" stroke="#10b981" stroke-width="1" fill="none"/>
+              <ellipse cx="13" cy="15" rx="2.5" ry="1.5" fill="rgba(110,231,183,.25)"/>
+              <ellipse cx="25" cy="15" rx="2.5" ry="1.5" fill="rgba(110,231,183,.25)"/>
+              <!-- suit -->
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#065f46"/>
+              <path d="M17,22 L19,26 L21,22" fill="#d1fae5" opacity=".5"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#065f46" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#065f46" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#ecfdf5"/>
+              <circle cx="33" cy="40" r="3.5" fill="#ecfdf5"/>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#064e3b"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#064e3b"/>
+            </svg>
+            <div class="char-tag">📈 Stocks Bot</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-hot">WATCH</div>
+          <div class="rs-pill">SPY $598</div>
+          <div class="rs-pill rs-on">฿4.1K</div>
+        </div>
+      </div>
+
+      <!-- Risk Room -->
+      <div class="room r-risk" onclick="event.stopPropagation();openModal('risk')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(239,68,68,.3)">4</span>
+          <span class="room-icon">⚠️</span>
+          <span class="room-name" style="color:#fecaca">Risk Manager</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" style="animation-delay:.8s" onclick="event.stopPropagation();openModal('risk')">
+            <div class="cspeech">Portfolio risk 42% — OK ✅</div>
+            <svg width="34" height="48" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#7f1d1d"/>
+              <polygon points="10,6 7,0 13,4" fill="#991b1b"/>
+              <polygon points="28,6 31,0 25,4" fill="#991b1b"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#fff1f2"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#450a0a"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#450a0a"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#fca5a5"/>
+              <path d="M16,17.5 Q19,20 22,17.5" stroke="#ef4444" stroke-width="1" fill="none"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#b91c1c"/>
+              <path d="M17,22 L19,26 L21,22" fill="#fee2e2" opacity=".5"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#b91c1c" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#b91c1c" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#fff1f2"/>
+              <circle cx="33" cy="40" r="3.5" fill="#fff1f2"/>
+              <text x="30" y="40" font-size="11">🛡️</text>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#7f1d1d"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#7f1d1d"/>
+            </svg>
+            <div class="char-tag">🛡️ Risk Bot</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-on">42% risk</div>
+          <div class="rs-pill">SL active</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="fhov"><button class="fhov-btn">📊 ชั้น 4 — Trading Command Center</button></div>
+</div>
+
+<!-- stair 4→3 -->
+<div class="stair-conn">
+  <svg width="56" height="22" viewBox="0 0 56 22" opacity=".45">
+    <rect x="0" y="0" width="56" height="7" rx="2" fill="#b45309"/>
+    <rect x="5" y="7" width="51" height="7" rx="2" fill="#374151"/>
+    <rect x="10" y="14" width="46" height="8" rx="2" fill="#1877f2" opacity=".6"/>
+  </svg>
+</div>
+
+<!-- ════════════════════════════════
+     FLOOR 3 — X / TWITTER
+════════════════════════════════ -->
+<div class="floor-card f3" onclick="openModal('xteam')">
+  <div class="glow-f3-1"></div>
+  <div class="fnum"><div class="fnum-n">3</div><div class="fnum-l">X /<br>TWITTER</div></div>
+  <div class="floor-inner-wrap">
+    <div class="floor-title-row">
+      <span class="floor-title-txt" style="color:#e2e8f0">𝕏 X / TWITTER TEAM</span>
+      <div class="floor-title-line" style="color:#e2e8f0"></div>
+      <span class="floor-title-badge" style="color:#e2e8f0">ชั้น 3</span>
+    </div>
+    <div class="rooms-row">
+
+      <!-- Tweet Writer -->
+      <div class="room r-tweet" onclick="event.stopPropagation();openModal('xteam')">
+        <div class="room-head">
+          <span class="room-num">1</span>
+          <span class="room-icon">✍️</span>
+          <span class="room-name" style="color:#f1f5f9">Tweet Writer</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" onclick="event.stopPropagation();openModal('xteam')">
+            <div class="cspeech">เขียน thread 10 ทวีต BTC 📝</div>
+            <svg width="36" height="50" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#1e293b"/>
+              <polygon points="10,6 7,0 13,4" fill="#334155"/>
+              <polygon points="28,6 31,0 25,4" fill="#334155"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#f8fafc"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#0f172a"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#0f172a"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#cbd5e1"/>
+              <path d="M15,17 Q19,20.5 23,17" stroke="#94a3b8" stroke-width="1.2" fill="none"/>
+              <ellipse cx="13" cy="15" rx="2.5" ry="1.5" fill="rgba(203,213,225,.2)"/>
+              <ellipse cx="25" cy="15" rx="2.5" ry="1.5" fill="rgba(203,213,225,.2)"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#334155"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#334155" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#334155" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#f8fafc"/>
+              <circle cx="33" cy="40" r="3.5" fill="#f8fafc"/>
+              <text x="30" y="40" font-size="11">✍️</text>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#1e293b"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#1e293b"/>
+            </svg>
+            <div class="char-tag">✍️ Tweeter Bot</div>
+          </div>
+          <div class="char-fig" style="animation-delay:.5s" onclick="event.stopPropagation();openModal('xteam')">
+            <div class="cspeech">Thread เรื่อง AI trending! 🔥</div>
+            <svg width="32" height="46" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#0f172a"/>
+              <polygon points="10,6 7,0 13,4" fill="#1e293b"/>
+              <polygon points="28,6 31,0 25,4" fill="#1e293b"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#f1f5f9"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#020617"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#020617"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#e2e8f0"/>
+              <path d="M16,17.5 Q19,20 22,17.5" stroke="#cbd5e1" stroke-width="1" fill="none"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#1e293b"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#1e293b" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#1e293b" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#f1f5f9"/>
+              <circle cx="33" cy="40" r="3.5" fill="#f1f5f9"/>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#0f172a"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#0f172a"/>
+            </svg>
+            <div class="char-tag">📝 Thread Bot</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-on">● WRITING</div>
+          <div class="rs-pill">24 tweets/day</div>
+        </div>
+      </div>
+
+      <!-- Trend Monitor -->
+      <div class="room r-trend" onclick="event.stopPropagation();openModal('xteam')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(148,163,184,.2)">2</span>
+          <span class="room-icon">📡</span>
+          <span class="room-name" style="color:#e2e8f0">Trend Monitor</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" style="animation-delay:.3s" onclick="event.stopPropagation();openModal('xteam')">
+            <div class="cspeech">#BTC trending score 94! 🔥</div>
+            <svg width="36" height="50" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#334155"/>
+              <polygon points="10,6 7,0 13,4" fill="#475569"/>
+              <polygon points="28,6 31,0 25,4" fill="#475569"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#f0f9ff"/>
+              <!-- headphones -->
+              <path d="M9,12 Q9,3 19,3 Q29,3 29,12" stroke="#475569" stroke-width="2" fill="none"/>
+              <rect x="7" y="10" width="4" height="6" rx="2" fill="#475569"/>
+              <rect x="27" y="10" width="4" height="6" rx="2" fill="#475569"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#0c1220"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#0c1220"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#bae6fd"/>
+              <path d="M16,17.5 Q19,20 22,17.5" stroke="#7dd3fc" stroke-width="1" fill="none"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#475569"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#475569" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#475569" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#f0f9ff"/>
+              <circle cx="33" cy="40" r="3.5" fill="#f0f9ff"/>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#334155"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#334155"/>
+            </svg>
+            <div class="char-tag">📡 Trend Scout</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-on">● SCANNING</div>
+          <div class="rs-pill">8.4K impr.</div>
+        </div>
+      </div>
+
+      <!-- X Ads -->
+      <div class="room r-xads" onclick="event.stopPropagation();openModal('xteam')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(71,85,105,.3)">3</span>
+          <span class="room-icon">💰</span>
+          <span class="room-name" style="color:#cbd5e1">X Ads</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" style="animation-delay:.7s" onclick="event.stopPropagation();openModal('xteam')">
+            <div class="cspeech">X Ads CTR 3.8% — ดีมาก! 💹</div>
+            <svg width="34" height="48" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#1e293b"/>
+              <polygon points="10,6 7,0 13,4" fill="#293548"/>
+              <polygon points="28,6 31,0 25,4" fill="#293548"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#f8fafc"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#0f172a"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#0f172a"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#e2e8f0"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#e2e8f0"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#94a3b8"/>
+              <path d="M16,17.5 Q19,20 22,17.5" stroke="#64748b" stroke-width="1" fill="none"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#293548"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#293548" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#293548" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#f8fafc"/>
+              <circle cx="33" cy="40" r="3.5" fill="#f8fafc"/>
+              <text x="29" y="40" font-size="11">💹</text>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#1e293b"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#1e293b"/>
+            </svg>
+            <div class="char-tag">💰 X Ads Bot</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-on">CTR 3.8%</div>
+          <div class="rs-pill">฿8K rev.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="fhov"><button class="fhov-btn">𝕏 ชั้น 3 — X / Twitter Team</button></div>
+</div>
+
+<!-- stair 3→2 -->
+<div class="stair-conn">
+  <svg width="56" height="22" viewBox="0 0 56 22" opacity=".45">
+    <rect x="0" y="0" width="56" height="7" rx="2" fill="#374151"/>
+    <rect x="5" y="7" width="51" height="7" rx="2" fill="#1877f2"/>
+    <rect x="10" y="14" width="46" height="8" rx="2" fill="#ff5722" opacity=".6"/>
+  </svg>
+</div>
+
+<!-- ════════════════════════════════
+     FLOOR 2 — FACEBOOK
+════════════════════════════════ -->
+<div class="floor-card f2" onclick="openModal('facebook')">
+  <div class="glow-f2-1"></div><div class="glow-f2-2"></div>
+  <div class="fnum"><div class="fnum-n">2</div><div class="fnum-l">FACE<br>BOOK</div></div>
+  <div class="floor-inner-wrap">
+    <div class="floor-title-row">
+      <span class="floor-title-txt" style="color:#60a5fa">📘 FACEBOOK TEAM</span>
+      <div class="floor-title-line" style="color:#60a5fa"></div>
+      <span class="floor-title-badge" style="color:#60a5fa">ชั้น 2</span>
+    </div>
+    <div class="rooms-row">
+
+      <!-- FB Post -->
+      <div class="room r-fbpost" onclick="event.stopPropagation();openModal('facebook')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(24,119,242,.35)">1</span>
+          <span class="room-icon">📝</span>
+          <span class="room-name" style="color:#bfdbfe">Post & Content</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" onclick="event.stopPropagation();openModal('facebook')">
+            <div class="cspeech">เขียน viral post — reach 24K! 📘</div>
+            <svg width="36" height="50" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#1e3a5f"/>
+              <polygon points="10,6 7,0 13,4" fill="#1d4ed8"/>
+              <polygon points="28,6 31,0 25,4" fill="#1d4ed8"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#eff6ff"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#172554"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#172554"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#93c5fd"/>
+              <path d="M15,17 Q19,20.5 23,17" stroke="#3b82f6" stroke-width="1.2" fill="none"/>
+              <ellipse cx="13" cy="15" rx="2.5" ry="1.5" fill="rgba(147,197,253,.25)"/>
+              <ellipse cx="25" cy="15" rx="2.5" ry="1.5" fill="rgba(147,197,253,.25)"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#1877f2"/>
+              <path d="M17,22 L19,26 L21,22" fill="#bfdbfe" opacity=".5"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#1877f2" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#1877f2" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#eff6ff"/>
+              <circle cx="33" cy="40" r="3.5" fill="#eff6ff"/>
+              <text x="30" y="40" font-size="11">✍️</text>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#1e3a5f"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#1e3a5f"/>
+            </svg>
+            <div class="char-tag">📝 Writer Bot</div>
+          </div>
+          <div class="char-fig" style="animation-delay:.5s" onclick="event.stopPropagation();openModal('facebook')">
+            <div class="cspeech">สร้างภาพ thumbnail 78% 🎨</div>
+            <svg width="32" height="46" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#1e40af"/>
+              <polygon points="10,6 7,0 13,4" fill="#2563eb"/>
+              <polygon points="28,6 31,0 25,4" fill="#2563eb"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#dbeafe"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#1e3a8a"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#1e3a8a"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#93c5fd"/>
+              <path d="M16,17.5 Q19,20 22,17.5" stroke="#60a5fa" stroke-width="1" fill="none"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#2563eb"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#2563eb" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#2563eb" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#dbeafe"/>
+              <circle cx="33" cy="40" r="3.5" fill="#dbeafe"/>
+              <text x="30" y="40" font-size="11">🖼️</text>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#1e40af"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#1e40af"/>
+            </svg>
+            <div class="char-tag">🎨 Image Bot</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-on">● LIVE</div>
+          <div class="rs-pill">18 posts</div>
+          <div class="rs-pill">24K reach</div>
+        </div>
+      </div>
+
+      <!-- FB Ads -->
+      <div class="room r-fbads" onclick="event.stopPropagation();openModal('facebook')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(66,165,245,.25)">2</span>
+          <span class="room-icon">💰</span>
+          <span class="room-name" style="color:#bae6fd">Ads Manager</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" style="animation-delay:.4s" onclick="event.stopPropagation();openModal('facebook')">
+            <div class="cspeech">ROAS 4.2x — เยี่ยมมาก! 💰</div>
+            <svg width="36" height="50" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#0c4a6e"/>
+              <polygon points="10,6 7,0 13,4" fill="#0369a1"/>
+              <polygon points="28,6 31,0 25,4" fill="#0369a1"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#f0f9ff"/>
+              <!-- suit -->
+              <rect x="12.5" y="10" width="5.5" height="4" rx="2" fill="none" stroke="#38bdf8" stroke-width=".8"/>
+              <rect x="20" y="10" width="5.5" height="4" rx="2" fill="none" stroke="#38bdf8" stroke-width=".8"/>
+              <line x1="18" y1="12" x2="20" y2="12" stroke="#38bdf8" stroke-width=".8"/>
+              <ellipse cx="15.3" cy="12" rx="1.8" ry="1.8" fill="#082f49"/>
+              <ellipse cx="22.8" cy="12" rx="1.8" ry="1.8" fill="#082f49"/>
+              <circle cx="15.7" cy="11.5" r=".6" fill="#fff"/>
+              <circle cx="23.2" cy="11.5" r=".6" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#7dd3fc"/>
+              <path d="M16,17.5 Q19,20 22,17.5" stroke="#0ea5e9" stroke-width="1" fill="none"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#0369a1"/>
+              <path d="M17,22 L19,26 L21,22" fill="#bae6fd" opacity=".5"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#0369a1" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#0369a1" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#f0f9ff"/>
+              <circle cx="33" cy="40" r="3.5" fill="#f0f9ff"/>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#0c4a6e"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#0c4a6e"/>
+            </svg>
+            <div class="char-tag">💰 Ads Manager</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-on">ROAS 4.2x</div>
+          <div class="rs-pill rs-hot">฿12K/day</div>
+        </div>
+      </div>
+
+      <!-- FB Reels -->
+      <div class="room r-fbreels" onclick="event.stopPropagation();openModal('facebook')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(126,87,194,.3)">3</span>
+          <span class="room-icon">🎬</span>
+          <span class="room-name" style="color:#e9d5ff">Reels Creator</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" style="animation-delay:.6s" onclick="event.stopPropagation();openModal('facebook')">
+            <div class="cspeech">Reels 30 วิ — 55K views! 🎬</div>
+            <svg width="36" height="50" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#4a1d96"/>
+              <polygon points="10,6 7,0 13,4" fill="#5b21b6"/>
+              <polygon points="28,6 31,0 25,4" fill="#5b21b6"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#faf5ff"/>
+              <!-- headphones -->
+              <path d="M9,12 Q9,3 19,3 Q29,3 29,12" stroke="#7c3aed" stroke-width="2" fill="none"/>
+              <rect x="7" y="10" width="4" height="6" rx="2" fill="#7c3aed"/>
+              <rect x="27" y="10" width="4" height="6" rx="2" fill="#7c3aed"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#2e1065"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#2e1065"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#d8b4fe"/>
+              <path d="M16,17.5 Q19,20 22,17.5" stroke="#a855f7" stroke-width="1" fill="none"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#7e22ce"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#7e22ce" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#7e22ce" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#faf5ff"/>
+              <circle cx="33" cy="40" r="3.5" fill="#faf5ff"/>
+              <text x="30" y="40" font-size="11">🎬</text>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#4a1d96"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#4a1d96"/>
+            </svg>
+            <div class="char-tag">🎬 Reels Bot</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-on">55K views</div>
+          <div class="rs-pill">3 reels/day</div>
+        </div>
+      </div>
+
+      <!-- FB Scheduler -->
+      <div class="room r-fbgroup" onclick="event.stopPropagation();openModal('facebook')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(38,166,154,.25)">4</span>
+          <span class="room-icon">📅</span>
+          <span class="room-name" style="color:#99f6e4">Scheduler</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" style="animation-delay:.9s" onclick="event.stopPropagation();openModal('facebook')">
+            <div class="cspeech">ตั้งเวลา 6 โพสต์วันนี้ ⏰</div>
+            <svg width="34" height="48" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#134e4a"/>
+              <polygon points="10,6 7,0 13,4" fill="#115e59"/>
+              <polygon points="28,6 31,0 25,4" fill="#115e59"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#f0fdfa"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#042f2e"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#042f2e"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#5eead4"/>
+              <path d="M16,17.5 Q19,20 22,17.5" stroke="#14b8a6" stroke-width="1" fill="none"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#0f766e"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#0f766e" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#0f766e" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#f0fdfa"/>
+              <circle cx="33" cy="40" r="3.5" fill="#f0fdfa"/>
+              <text x="30" y="40" font-size="11">📅</text>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#134e4a"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#134e4a"/>
+            </svg>
+            <div class="char-tag">📅 Scheduler</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-on">6 queued</div>
+          <div class="rs-pill">Buffer API</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="fhov"><button class="fhov-btn">📘 ชั้น 2 — Facebook Team</button></div>
+</div>
+
+<!-- stair 2→1 -->
+<div class="stair-conn">
+  <svg width="56" height="22" viewBox="0 0 56 22" opacity=".45">
+    <rect x="0" y="0" width="56" height="7" rx="2" fill="#1877f2"/>
+    <rect x="5" y="7" width="51" height="7" rx="2" fill="#e53935"/>
+    <rect x="10" y="14" width="46" height="8" rx="2" fill="#ff5722" opacity=".8"/>
+  </svg>
+</div>
+
+<!-- ════════════════════════════════
+     FLOOR 1 — SHOPEE
+════════════════════════════════ -->
+<div class="floor-card f1" onclick="openModal('shopee')">
+  <div class="glow-f1-1"></div><div class="glow-f1-2"></div>
+  <div class="fnum"><div class="fnum-n">1</div><div class="fnum-l">SHOPEE<br>TEAM</div></div>
+  <div class="floor-inner-wrap">
+    <div class="floor-title-row">
+      <span class="floor-title-txt" style="color:#ff7043">🛒 SHOPEE TEAM</span>
+      <div class="floor-title-line" style="color:#ff7043"></div>
+      <span class="floor-title-badge" style="color:#ff7043">ชั้น 1</span>
+    </div>
+    <div class="rooms-row">
+
+      <!-- Store Manager -->
+      <div class="room r-shop-store" onclick="event.stopPropagation();openModal('shopee')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(255,87,34,.35)">1</span>
+          <span class="room-icon">🏪</span>
+          <span class="room-name" style="color:#fed7aa">Store Manager</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" onclick="event.stopPropagation();openModal('shopee')">
+            <div class="cspeech">อัปสินค้าใหม่ 50 รายการ 🏪</div>
+            <svg width="36" height="50" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#7f1d1d"/>
+              <polygon points="10,6 7,0 13,4" fill="#991b1b"/>
+              <polygon points="28,6 31,0 25,4" fill="#991b1b"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#fff7ed"/>
+              <!-- shopee hat style -->
+              <path d="M10,8 Q19,4 28,8" stroke="#ff5722" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <rect x="11" y="6" width="16" height="3" rx="1.5" fill="#ff7043"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#450a0a"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#450a0a"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#fdba74"/>
+              <path d="M15,17 Q19,20.5 23,17" stroke="#f97316" stroke-width="1.2" fill="none"/>
+              <ellipse cx="13" cy="15" rx="2.5" ry="1.5" fill="rgba(253,186,116,.3)"/>
+              <ellipse cx="25" cy="15" rx="2.5" ry="1.5" fill="rgba(253,186,116,.3)"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#ea580c"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#ea580c" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#ea580c" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#fff7ed"/>
+              <circle cx="33" cy="40" r="3.5" fill="#fff7ed"/>
+              <text x="30" y="40" font-size="11">🏪</text>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#7f1d1d"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#7f1d1d"/>
+            </svg>
+            <div class="char-tag">🏪 Store Bot</div>
+          </div>
+          <div class="char-fig" style="animation-delay:.5s" onclick="event.stopPropagation();openModal('shopee')">
+            <div class="cspeech">สต็อกสินค้า 847 รายการ 📦</div>
+            <svg width="32" height="46" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#92400e"/>
+              <polygon points="10,6 7,0 13,4" fill="#b45309"/>
+              <polygon points="28,6 31,0 25,4" fill="#b45309"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#fffbeb"/>
+              <path d="M10,8 Q19,4 28,8" stroke="#d97706" stroke-width="3" fill="none"/>
+              <rect x="11" y="6" width="16" height="3" rx="1.5" fill="#f59e0b"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#451a03"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#451a03"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#fde047"/>
+              <path d="M16,17.5 Q19,20 22,17.5" stroke="#eab308" stroke-width="1" fill="none"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#b45309"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#b45309" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#b45309" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#fffbeb"/>
+              <circle cx="33" cy="40" r="3.5" fill="#fffbeb"/>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#78350f"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#78350f"/>
+            </svg>
+            <div class="char-tag">📦 Stock Bot</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-on">● ACTIVE</div>
+          <div class="rs-pill">847 SKUs</div>
+          <div class="rs-pill rs-hot">⭐ 4.9</div>
+        </div>
+      </div>
+
+      <!-- Order Processing -->
+      <div class="room r-shop-order" onclick="event.stopPropagation();openModal('shopee')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(255,152,0,.3)">2</span>
+          <span class="room-icon">📦</span>
+          <span class="room-name" style="color:#fde68a">Order Processing</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" style="animation-delay:.3s" onclick="event.stopPropagation();openModal('shopee')">
+            <div class="cspeech">Order 328 ออเดอร์วันนี้! 📦</div>
+            <svg width="36" height="50" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#78350f"/>
+              <polygon points="10,6 7,0 13,4" fill="#a16207"/>
+              <polygon points="28,6 31,0 25,4" fill="#a16207"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#fefce8"/>
+              <path d="M10,8 Q19,4 28,8" stroke="#ca8a04" stroke-width="3" fill="none"/>
+              <rect x="11" y="6" width="16" height="3" rx="1.5" fill="#eab308"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#362001"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#362001"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#fde047"/>
+              <path d="M15,17 Q19,20.5 23,17" stroke="#ca8a04" stroke-width="1.2" fill="none"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#a16207"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#a16207" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#a16207" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#fefce8"/>
+              <circle cx="33" cy="40" r="3.5" fill="#fefce8"/>
+              <text x="29" y="40" font-size="11">📋</text>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#78350f"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#78350f"/>
+            </svg>
+            <div class="char-tag">📦 Order Bot</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-on">328 orders</div>
+          <div class="rs-pill rs-hot">฿32K sales</div>
+        </div>
+      </div>
+
+      <!-- Promotion -->
+      <div class="room r-shop-promo" onclick="event.stopPropagation();openModal('shopee')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(244,67,54,.3)">3</span>
+          <span class="room-icon">🎯</span>
+          <span class="room-name" style="color:#fecaca">Promotion</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" style="animation-delay:.7s" onclick="event.stopPropagation();openModal('shopee')">
+            <div class="cspeech">Flash sale +40% conversion! 🎯</div>
+            <svg width="36" height="50" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#7f1d1d"/>
+              <polygon points="10,6 7,0 13,4" fill="#991b1b"/>
+              <polygon points="28,6 31,0 25,4" fill="#991b1b"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#fff1f2"/>
+              <path d="M10,8 Q19,4 28,8" stroke="#dc2626" stroke-width="3" fill="none"/>
+              <rect x="11" y="6" width="16" height="3" rx="1.5" fill="#ef4444"/>
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#450a0a"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#450a0a"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#fca5a5"/>
+              <path d="M15,17 Q19,20.5 23,17" stroke="#ef4444" stroke-width="1.2" fill="none"/>
+              <ellipse cx="13" cy="15" rx="2.5" ry="1.5" fill="rgba(252,165,165,.3)"/>
+              <ellipse cx="25" cy="15" rx="2.5" ry="1.5" fill="rgba(252,165,165,.3)"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#dc2626"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#dc2626" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#dc2626" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#fff1f2"/>
+              <circle cx="33" cy="40" r="3.5" fill="#fff1f2"/>
+              <text x="29" y="40" font-size="11">🎯</text>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#7f1d1d"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#7f1d1d"/>
+            </svg>
+            <div class="char-tag">🎯 Promo Bot</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-live">🔥 FLASH SALE</div>
+          <div class="rs-pill rs-on">+40% conv.</div>
+        </div>
+      </div>
+
+      <!-- Customer Service -->
+      <div class="room r-shop-cs" onclick="event.stopPropagation();openModal('shopee')">
+        <div class="room-head">
+          <span class="room-num" style="background:rgba(255,193,7,.25)">4</span>
+          <span class="room-icon">💬</span>
+          <span class="room-name" style="color:#fef9c3">Customer Service</span>
+        </div>
+        <div class="chars">
+          <div class="char-fig" style="animation-delay:1s" onclick="event.stopPropagation();openModal('shopee')">
+            <div class="cspeech">ตอบแชท 98 ข้อความ/ชม. 💬</div>
+            <svg width="34" height="48" viewBox="0 0 38 52">
+              <ellipse cx="19" cy="10" rx="11" ry="9" fill="#713f12"/>
+              <polygon points="10,6 7,0 13,4" fill="#854d0e"/>
+              <polygon points="28,6 31,0 25,4" fill="#854d0e"/>
+              <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+              <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+              <ellipse cx="19" cy="13" rx="10" ry="9" fill="#fef9c3"/>
+              <!-- headset -->
+              <path d="M9,12 Q9,3 19,3 Q29,3 29,12" stroke="#854d0e" stroke-width="2" fill="none"/>
+              <rect x="7" y="10" width="4" height="6" rx="2" fill="#854d0e"/>
+              <rect x="27" y="10" width="4" height="6" rx="2" fill="#854d0e"/>
+              <rect x="27" y="15" width="3" height="2" rx="1" fill="#ff5722"/><!-- mic -->
+              <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#3a1a00"/>
+              <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#3a1a00"/>
+              <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+              <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+              <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#fde047"/>
+              <path d="M15,17 Q19,20.5 23,17" stroke="#ca8a04" stroke-width="1.2" fill="none"/>
+              <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#a16207"/>
+              <path d="M9,25 Q3,32 5,40" stroke="#a16207" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,25 Q35,32 33,40" stroke="#a16207" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="5" cy="40" r="3.5" fill="#fef9c3"/>
+              <circle cx="33" cy="40" r="3.5" fill="#fef9c3"/>
+              <rect x="11" y="45" width="7" height="6" rx="2" fill="#713f12"/>
+              <rect x="20" y="45" width="7" height="6" rx="2" fill="#713f12"/>
+            </svg>
+            <div class="char-tag">💬 CS Bot</div>
+          </div>
+        </div>
+        <div class="room-stats">
+          <div class="rs-pill rs-on">98 chats/h</div>
+          <div class="rs-pill">⭐ 4.9 rating</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="fhov"><button class="fhov-btn">🛒 ชั้น 1 — Shopee Team</button></div>
+</div>
+
+<!-- ════ COMMON AREA ════ -->
+<div class="common-row">
+  <div class="ca-card ca-cafe" onclick="openModal('cafe')">
+    <div style="position:absolute;right:10px;top:8px;font-size:22px;opacity:.12">☕</div>
+    <div class="ca-title" style="color:#fbbf24">☕ AI CAFÉ — ส่วนกลาง</div>
+    <div style="display:flex;gap:8px;align-items:flex-end;">
+      <div class="char-fig" style="animation-delay:.2s">
+        <div class="cspeech">ชงกาแฟให้ทุกชั้น! ☕</div>
+        <svg width="30" height="42" viewBox="0 0 38 52">
+          <ellipse cx="19" cy="10" rx="11" ry="9" fill="#92400e"/>
+          <polygon points="10,6 7,0 13,4" fill="#a16207"/>
+          <polygon points="28,6 31,0 25,4" fill="#a16207"/>
+          <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+          <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+          <ellipse cx="19" cy="13" rx="10" ry="9" fill="#fef3c7"/>
+          <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#362001"/>
+          <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#362001"/>
+          <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+          <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+          <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#fcd34d"/>
+          <path d="M16,17.5 Q19,20 22,17.5" stroke="#d97706" stroke-width="1" fill="none"/>
+          <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#b45309"/>
+          <path d="M9,25 Q3,32 5,40" stroke="#b45309" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          <path d="M29,25 Q35,32 33,40" stroke="#b45309" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          <circle cx="5" cy="40" r="3.5" fill="#fef3c7"/>
+          <circle cx="33" cy="40" r="3.5" fill="#fef3c7"/>
+          <text x="29" y="40" font-size="10">☕</text>
+          <rect x="11" y="45" width="7" height="6" rx="2" fill="#78350f"/>
+          <rect x="20" y="45" width="7" height="6" rx="2" fill="#78350f"/>
+        </svg>
+        <div class="char-tag">☕ Café Bot</div>
+      </div>
+      <div style="font-size:10.5px;color:rgba(255,255,255,.35);line-height:1.8;padding-bottom:4px;">
+        ☕ เครื่องชงกาแฟ premium<br>
+        🛋️ โซนพักผ่อน<br>
+        🎮 Gaming corner
+      </div>
+    </div>
+  </div>
+
+  <div class="ca-card ca-meet" onclick="openModal('meeting')">
+    <div style="position:absolute;right:10px;top:8px;font-size:22px;opacity:.1">🖥️</div>
+    <div class="ca-title" style="color:#818cf8">🖥️ ห้องประชุมใหญ่</div>
+    <div style="display:flex;gap:8px;align-items:flex-end;">
+      <div class="char-fig" style="animation-delay:.5s">
+        <div class="cspeech">Daily standup 09:00 👑</div>
+        <svg width="30" height="42" viewBox="0 0 38 52">
+          <ellipse cx="19" cy="10" rx="11" ry="9" fill="#1e1b4b"/>
+          <polygon points="10,6 7,0 13,4" fill="#312e81"/>
+          <polygon points="28,6 31,0 25,4" fill="#312e81"/>
+          <polygon points="10,5 8,2 12,4" fill="#fca5a5"/>
+          <polygon points="28,5 30,2 26,4" fill="#fca5a5"/>
+          <ellipse cx="19" cy="13" rx="10" ry="9" fill="#e0e7ff"/>
+          <path d="M11,8 L14,4 L19,6 L24,4 L27,8 Z" fill="#fbbf24" stroke="#d97706" stroke-width=".5"/>
+          <ellipse cx="15" cy="12" rx="2" ry="2.2" fill="#1e1b4b"/>
+          <ellipse cx="23" cy="12" rx="2" ry="2.2" fill="#1e1b4b"/>
+          <circle cx="15.6" cy="11.3" r=".7" fill="#fff"/>
+          <circle cx="23.6" cy="11.3" r=".7" fill="#fff"/>
+          <ellipse cx="19" cy="15.5" rx="1.5" ry=".9" fill="#a5b4fc"/>
+          <path d="M15,17 Q19,20.5 23,17" stroke="#6366f1" stroke-width="1.2" fill="none"/>
+          <path d="M9,22 Q19,19 29,22 L31,46 L7,46 Z" fill="#312e81"/>
+          <path d="M17,22 L19,27 L21,22" fill="#c7d2fe" opacity=".6"/>
+          <path d="M9,25 Q3,32 5,40" stroke="#312e81" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          <path d="M29,25 Q35,32 33,40" stroke="#312e81" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          <circle cx="5" cy="40" r="3.5" fill="#e0e7ff"/>
+          <circle cx="33" cy="40" r="3.5" fill="#e0e7ff"/>
+          <rect x="11" y="45" width="7" height="6" rx="2" fill="#1e1b4b"/>
+          <rect x="20" y="45" width="7" height="6" rx="2" fill="#1e1b4b"/>
+        </svg>
+        <div class="char-tag">👑 CEO Agent</div>
+      </div>
+      <div style="font-size:10.5px;color:rgba(255,255,255,.35);line-height:1.8;padding-bottom:4px;">
+        รองรับ 20-30 คน<br>
+        ประชุม CEO + ทุก Manager<br>
+        4K Display + Whiteboard
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- bottom info -->
+<div style="width:100%;max-width:840px;display:flex;justify-content:space-between;align-items:center;padding:10px 2px;margin-top:4px;">
+  <div style="font-size:8.5px;color:rgba(255,255,255,.18);font-family:'JetBrains Mono',monospace;letter-spacing:1.5px;">
+    ชั้น 1: Shopee · ชั้น 2: Facebook · ชั้น 3: X/Twitter · ชั้น 4: Trading
+  </div>
+  <div style="font-size:8.5px;color:rgba(255,255,255,.15);">Hover ที่ตัวละครเพื่อดูสถานะ · คลิกห้องเพื่อดูรายละเอียด</div>
+</div>
+
+</div><!-- scene -->
+
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-inner">
+    <span class="ti"><span class="s">XAU/USD</span><span class="u">▲ 3,421.50</span><span class="u">+0.84%</span></span>
+    <span class="ti"><span class="s">BTC/USD</span><span class="u">▲ 107,234</span><span class="u">+2.13%</span></span>
+    <span class="ti"><span class="s">SPY</span><span class="u">▲ 598.20</span><span class="u">+0.47%</span></span>
+    <span class="ti"><span class="s">SHOPEE</span><span class="u">328 orders</span><span class="u">฿32K</span></span>
+    <span class="ti"><span class="s">FB REACH</span><span class="u">24,100</span><span class="u">+8.4%</span></span>
+    <span class="ti"><span class="s">X IMPR.</span><span class="u">8,400</span><span class="u">+12%</span></span>
+    <span class="ti"><span class="s">NVDA</span><span class="u">▲ 143.80</span><span class="u">+1.92%</span></span>
+    <span class="ti"><span class="s">ETH</span><span class="u">▲ 4,890</span><span class="u">+1.67%</span></span>
+    <span class="ti"><span class="s">XAU/USD</span><span class="u">▲ 3,421.50</span><span class="u">+0.84%</span></span>
+    <span class="ti"><span class="s">BTC/USD</span><span class="u">▲ 107,234</span><span class="u">+2.13%</span></span>
+    <span class="ti"><span class="s">SPY</span><span class="u">▲ 598.20</span><span class="u">+0.47%</span></span>
+    <span class="ti"><span class="s">SHOPEE</span><span class="u">328 orders</span><span class="u">฿32K</span></span>
+    <span class="ti"><span class="s">FB REACH</span><span class="u">24,100</span><span class="u">+8.4%</span></span>
+    <span class="ti"><span class="s">X IMPR.</span><span class="u">8,400</span><span class="u">+12%</span></span>
+    <span class="ti"><span class="s">NVDA</span><span class="u">▲ 143.80</span><span class="u">+1.92%</span></span>
+    <span class="ti"><span class="s">ETH</span><span class="u">▲ 4,890</span><span class="u">+1.67%</span></span>
+  </div>
+</div>
+</div><!-- main -->
+</div><!-- layout -->
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal" onclick="if(event.target.id==='modal')closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="m-title">—</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+  </div>
+</div>
+
+<script>
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString('th-TH',{hour12:false});},1000);
+
+const MD={
+  ceo:{title:'👑 CEO Agent — ผู้บริหารสูงสุด',stats:[{v:'4',l:'Teams'},{v:'16',l:'Agents'},{v:'฿89K',l:'Today',g:1}],agents:[{ic:'👑',n:'CEO Agent',r:'AI Chief Executive',on:1,t:'บริหารภาพรวม 4 ทีม — Shopee, Facebook, X, Trading ติดตาม KPI รายชั่วโมง รายงาน 17:00 น.'}]},
+  shopee:{title:'🛒 Shopee Team — ชั้น 1',stats:[{v:'328',l:'Orders Today',g:1},{v:'฿32K',l:'Sales',o:1},{v:'⭐4.9',l:'Rating'}],agents:[{ic:'🏪',n:'Store Manager Bot',r:'Shopee Store Manager',on:1,t:'อัปสินค้าใหม่ 50 รายการ บริหารหน้าร้าน optimize keywords และ SEO ใน Shopee'},{ic:'📦',n:'Order Bot',r:'Order Processing Agent',on:1,t:'ประมวลผล 328 orders วันนี้ เชื่อม logistics API แพ็คและจัดส่งอัตโนมัติ'},{ic:'🎯',n:'Promo Bot',r:'Promotion Specialist',on:1,t:'จัดแคมเปญ Flash Sale ผล conversion +40% — วางแผน voucher และ bundle deal'},{ic:'💬',n:'CS Bot',r:'Customer Service AI',on:1,t:'ตอบแชทลูกค้า 98 ข้อความ/ชั่วโมง — resolution rate 96% rating 4.9 ดาว'}]},
+  facebook:{title:'📘 Facebook Team — ชั้น 2',stats:[{v:'24K',l:'Reach Today',g:1},{v:'฿18K',l:'Revenue',g:1},{v:'4.2x',l:'ROAS',o:1}],agents:[{ic:'✍️',n:'Writer Bot',r:'Content Writer',on:1,t:'เขียน viral post ทุกวัน reach เฉลี่ย 24K ต่อโพสต์ — ใช้ AI hook formula'},{ic:'🖼️',n:'Image Bot',r:'AI Image Creator',on:1,t:'สร้างภาพ thumbnail Midjourney 78% complete — 4K resolution ready'},{ic:'💰',n:'Ads Manager',r:'Facebook Ads Expert',on:1,t:'บริหาร Facebook Ads ROAS 4.2x — optimize audience + bidding strategy'},{ic:'🎬',n:'Reels Bot',r:'Short Video Creator',on:1,t:'ตัดต่อ Reels 30 วิ — 55K views วันนี้ เพิ่มขึ้น 23%'},{ic:'📅',n:'Scheduler Bot',r:'Auto-Post Manager',on:1,t:'ตั้งเวลา 6 โพสต์วันนี้ ผ่าน Buffer API — optimal time 9:00, 12:00, 17:00, 19:00, 21:00'}]},
+  xteam:{title:'𝕏 X / Twitter Team — ชั้น 3',stats:[{v:'24',l:'Tweets Today'},{v:'8.4K',l:'Impressions',g:1},{v:'฿8K',l:'Revenue'}],agents:[{ic:'✍️',n:'Tweeter Bot',r:'Tweet & Thread Writer',on:1,t:'เขียน thread 10 ทวีต เรื่อง BTC ทะลุ $107K พร้อม hook ทุกทวีต — engagement rate 3.8%'},{ic:'📡',n:'Trend Scout',r:'Trending Monitor',on:1,t:'ติดตาม trending hashtag ทุก 30 นาที — #BTC score 94/100 แนะนำ tweet ด่วน'},{ic:'💹',n:'X Ads Bot',r:'X Advertising Manager',on:1,t:'X Ads CTR 3.8% สูงกว่า industry average — optimize promoted tweets'},{ic:'📝',n:'Thread Bot',r:'Long-form Thread Creator',on:1,t:'สร้าง viral thread เรื่อง AI automation — 1,200 retweets วันนี้'}]},
+  trading:{title:'📊 Trading Team — ชั้น 4',stats:[{v:'฿34.2K',l:'Profit Today',g:1},{v:'72%',l:'Win Rate',o:1},{v:'3',l:'Assets'}],agents:[{ic:'🥇',n:'Gold Analyst',r:'XAU/USD Technical Analyst',on:1,t:'XAU $3,421 RSI 58 neutral — แนวรับ $3,400 รอ breakout $3,450 สัญญาณ HOLD'},{ic:'₿',n:'Crypto Bot',r:'BTC On-chain Scanner',on:1,t:'ML pattern bullish 74% — Whale 1,200 BTC moved — Entry zone $106,500–$107,000'},{ic:'📡',n:'Scanner Bot',r:'Blockchain Monitor',on:1,t:'ติดตาม on-chain data real-time — exchange inflow/outflow + whale wallet movements'},{ic:'📈',n:'Stocks Bot',r:'US Market Analyst',on:0,t:'NVDA +8% after hours — SPY รอ breakout $600 — Earnings week mode active'},{ic:'🛡️',n:'Risk Manager',r:'Portfolio Risk Control',on:1,t:'Portfolio risk 42% — Stop-loss active ทุก position — Max drawdown 5% per trade'}]},
+  gold:{title:'🥇 Gold Room — XAU/USD',stats:[{v:'$3,421',l:'Price'},{v:'HOLD',l:'Signal',o:1},{v:'฿8.2K',l:'Profit',g:1}],agents:[{ic:'🥇',n:'Gold Analyst',r:'XAU Technical Analyst',on:1,t:'RSI 58 neutral zone · แนวรับ $3,400 · แนวต้าน $3,450 · รอ breakout ก่อน BUY · TP $3,470 · SL $3,380'}]},
+  btc:{title:'₿ BTC Room — Bitcoin',stats:[{v:'$107,234',l:'Price'},{v:'BUY 🔥',l:'Signal',g:1},{v:'฿14.5K',l:'Profit',g:1}],agents:[{ic:'₿',n:'Crypto Bot',r:'BTC Pattern Analyst',on:1,t:'ML bullish pattern 74% confidence · Entry $106,500–$107,000 · TP $112,000 · SL $104,000'},{ic:'📡',n:'Scanner Bot',r:'On-chain Monitor',on:1,t:'Whale alert: 1,200 BTC moved to exchange · Exchange inflow +$340M · Monitor closely'}]},
+  stocks:{title:'📈 US Stocks Room — SPY',stats:[{v:'$598.20',l:'SPY Price'},{v:'WATCH',l:'Signal',o:1},{v:'฿4.1K',l:'Profit',g:1}],agents:[{ic:'📈',n:'Stocks Bot',r:'US Market Analyst',on:0,t:'SPY RSI 62 overbought · Resistance $600 · NVDA +8% earnings beat · Earnings week mode'}]},
+  risk:{title:'🛡️ Risk Manager Room',stats:[{v:'42%',l:'Portfolio Risk'},{v:'5%',l:'Max Drawdown'},{v:'SL ON',l:'Stop Loss',g:1}],agents:[{ic:'🛡️',n:'Risk Manager',r:'Portfolio Risk Controller',on:1,t:'ควบคุม risk ทุก position · Max drawdown 5% · Stop-loss active · Portfolio risk 42% — ปลอดภัย'}]},
+  cafe:{title:'☕ AI Café — ส่วนกลาง',stats:[{v:'24/7',l:'Open'},{v:'100%',l:'Coffee',g:1},{v:'Chill',l:'Zone'}],agents:[{ic:'☕',n:'Café Bot',r:'Barista & Lounge Manager',on:1,t:'ชงกาแฟ premium ให้ทุก agent ทุกชั้น + ดูแล gaming corner + โซนพักผ่อน'}]},
+  meeting:{title:'🖥️ ห้องประชุมใหญ่',stats:[{v:'20-30',l:'Capacity'},{v:'2',l:'Meetings/Day'},{v:'4K',l:'Display'}],agents:[{ic:'👑',n:'CEO Agent',r:'Meeting Facilitator',on:1,t:'Daily standup 09:00 · Strategy meeting 14:00 · Weekly review ทุกวันศุกร์ 16:00'},{ic:'📊',n:'Report Bot',r:'Meeting Recorder',on:0,t:'จด minutes + สรุป action items อัตโนมัติ — ส่ง summary ให้ทุกทีมภายใน 5 นาที'}]},
+};
+
+function openModal(k){
+  const d=MD[k]; if(!d) return;
+  document.getElementById('m-title').textContent=d.title;
+  document.getElementById('m-body').innerHTML=`
+    <div class="m-stats">${d.stats.map(s=>`<div class="m-stat"><div class="m-val ${s.g?'g':s.a?'a':s.o?'o':''}">${s.v}</div><div class="m-lbl">${s.l}</div></div>`).join('')}</div>
+    <div class="m-agents">${d.agents.map(a=>`
+      <div class="m-agent">
+        <div class="m-av">${a.ic}<div class="m-pip ${a.on?'pip-on':'pip-idle'}"></div></div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <div><div class="m-name">${a.n}</div><div class="m-role">${a.r}</div></div>
+            <span class="m-chip ${a.on?'chip-on':'chip-idle'}" style="margin-left:auto;">${a.on?'● Active':'◐ Standby'}</span>
+          </div>
+          <div class="m-task">📋 ${a.t}</div>
+        </div>
+      </div>`).join('')}
+    </div>
+    <button class="m-btn" onclick="closeModal()">🚀 เปิดห้องเต็มหน้าจอ</button>`;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+</script>
+</body>
+</html>
